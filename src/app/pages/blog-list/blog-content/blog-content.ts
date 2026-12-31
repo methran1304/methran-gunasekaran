@@ -1,4 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ArrowLeft, LucideAngularModule } from 'lucide-angular';
 import { BlogService } from '../../../services/blog-service';
@@ -10,6 +17,10 @@ import { FrontMatter } from '../../../models/blog-entry';
 import { DatePipe } from '@angular/common';
 import { Calendar } from 'lucide-angular';
 
+interface ContentsItem {
+  id: string;
+  text: string;
+}
 
 @Component({
   selector: 'app-blog-content',
@@ -20,7 +31,7 @@ import { Calendar } from 'lucide-angular';
 export class BlogContentComponent implements OnInit {
   readonly arrowIcon = ArrowLeft;
   readonly calendarIcon = Calendar;
-  private slug!: string;
+  slug!: string;
   frontMatter!: FrontMatter | undefined;
   markdownContent!: string;
   isLocalRun: boolean = false; // enable for debugging blog md
@@ -31,6 +42,11 @@ export class BlogContentComponent implements OnInit {
   private frontMatterDone = false;
   private contentDone = false;
   readonly routeConstants = ROUTE_CONSTANTS;
+
+  // the article's section headings, read from the rendered markdown
+  private readonly article = viewChild('article', { read: ElementRef });
+  readonly contents = signal<ContentsItem[]>([]);
+  readonly activeHeading = signal('');
 
   constructor(
     private _markdownService: MarkdownService,
@@ -70,6 +86,7 @@ export class BlogContentComponent implements OnInit {
       this.frontMatterDone = false;
       this.contentDone = false;
       this.isLoading = true;
+      this.contents.set([]);
       this.getBlogFrontMatter();
       this.getBlogContent();
     });
@@ -111,6 +128,68 @@ export class BlogContentComponent implements OnInit {
 
   private updateLoading(): void {
     this.isLoading = !(this.frontMatterDone && this.contentDone);
+  }
+
+  buildContents(): void {
+    this.contents.set(
+      this.headingAnchors().map((anchor) => ({
+        id: anchor.name,
+        text: anchor.parentElement?.textContent?.trim() ?? '',
+      })),
+    );
+    this.updateActiveHeading();
+
+    // opened from a link to one section: the article has only just rendered
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) this.scrollToHeading(id, 'auto');
+  }
+
+  // the last heading that has scrolled up to the top of the reading area
+  @HostListener('window:scroll')
+  updateActiveHeading(): void {
+    const anchors = this.headingAnchors();
+    const line = window.innerHeight * 0.25;
+    const page = document.documentElement;
+    // a short last section never reaches the top, so the page's end counts
+    const atEnd = window.scrollY + window.innerHeight >= page.scrollHeight - 4;
+    const passed = atEnd
+      ? anchors
+      : anchors.filter((a) => a.getBoundingClientRect().top <= line);
+    this.activeHeading.set((passed.at(-1) ?? anchors[0])?.name ?? '');
+  }
+
+  private headingAnchors(): HTMLAnchorElement[] {
+    const root: HTMLElement | undefined = this.article()?.nativeElement;
+    if (!root) return [];
+
+    // blogs start their sections at ### ; use ## where a blog has them
+    const h2s = root.querySelectorAll<HTMLAnchorElement>('h2 > a.anchor');
+    return Array.from(
+      h2s.length > 1
+        ? h2s
+        : root.querySelectorAll<HTMLAnchorElement>('h3 > a.anchor'),
+    );
+  }
+
+  onContentsClick(event: MouseEvent, id: string): void {
+    // leave cmd/ctrl-click to the browser (opens a new tab)
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    this.scrollToHeading(id);
+  }
+
+  private scrollToHeading(
+    id: string,
+    behavior: ScrollBehavior = 'smooth',
+  ): void {
+    const root: HTMLElement | undefined = this.article()?.nativeElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      behavior = 'auto';
+    }
+
+    root
+      ?.querySelector(`[name="${CSS.escape(id)}"], [id="${CSS.escape(id)}"]`)
+      ?.scrollIntoView({ behavior });
   }
 
   onMarkdownClick(event: MouseEvent): void {
