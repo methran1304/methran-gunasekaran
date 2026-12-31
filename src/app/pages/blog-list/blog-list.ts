@@ -106,6 +106,14 @@ export class BlogList implements OnInit {
     });
   }
 
+  // true for the first post on a page and wherever the year changes; the list
+  // is sorted newest first, so each year comes up once per page
+  startsYear(page: BlogPost[], index: number): boolean {
+    const year = (post: BlogPost) =>
+      post.frontMatter.publishedDate.getFullYear();
+    return index === 0 || year(page[index]) !== year(page[index - 1]);
+  }
+
   // takes the post itself: the template's $index restarts on every page of
   // the paginated list, so indexing filteredBlogs copied the wrong link
   copyLink(post: BlogPost) {

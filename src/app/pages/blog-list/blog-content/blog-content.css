@@ -1,0 +1,60 @@
+/* From 1024px the contents list sits left of the article. The layout reaches
+   into the page's left margin by the list's width plus its gap (15.5rem), or
+   by as much margin as there is: from about 1275px the article keeps exactly
+   its usual place and width, below that it gives up a little of its left. */
+.post-contents {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .post-layout {
+    --shift: min(15.5rem, (100vw - var(--size-main-content-max)) / 2);
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+    margin-left: calc(-1 * var(--shift));
+  }
+
+  .post-article {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* stays in view while reading; a long list scrolls inside itself */
+  .post-contents {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--size-nav-h) + 2rem);
+    max-height: calc(100dvh - var(--size-nav-h) - 4rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* contents: a hairline rail, with the section being read marked in green */
+.toc {
+  border-left: 1px solid var(--color-borders);
+}
+
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 0.3rem 0 0.3rem 0.9rem;
+  border-left: 1px solid transparent;
+  line-height: 1.45;
+  color: var(--color-secondary);
+  transition: color 150ms ease-out;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+  color: var(--color-accent);
+}
+
+.toc a.active {
+  color: var(--color-primary);
+  border-left-color: var(--color-accent);
+}

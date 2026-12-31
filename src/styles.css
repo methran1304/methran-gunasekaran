@@ -184,6 +184,11 @@ body {
   --tw-prose-td-borders: var(--color-borders);
 }
 
+/* headings reached from a post's contents list stop below the sticky nav */
+.prose-theme .anchor {
+  scroll-margin-top: calc(var(--size-nav-h) + 2rem);
+}
+
 /* links are the only accent-coloured inline text, so they stay recognisable */
 .prose-theme :where(a):not(:where(.not-prose, .not-prose *)) {
   text-decoration-color: color-mix(in srgb, var(--color-accent) 50%, transparent);

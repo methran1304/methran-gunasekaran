@@ -11,109 +11,63 @@
   <section class="flex flex-col items-start space-y-4 w-full">
     <h2 class="font-mono text-xl text-accent font-bold">Personal</h2>
 
-    <div class="grid w-full grid-cols-1 lg:grid-cols-2 gap-6">
-      @for (project of projects; track project.title) {
-        <div
-          class="group flex flex-col h-full cursor-default transition-colors duration-200"
-        >
-          <div
-            class="flex flex-col flex-1 p-6 border-1 border-b-0 rounded-b-none border-borders rounded-md group-hover:border-accent/50 transition-colors duration-200"
-          >
-            <div
-              class="font-mono group-hover:text-accent font-extrabold text-lg mb-2"
-            >
-              <span class="text-accent">$</span>
-              {{ project.title }}
-            </div>
-            <div class="font-mono text-secondary mb-4">
-              {{ project.description }}
-            </div>
-            <div class="flex flex-wrap gap-2 mt-auto">
-              @for (tech of project.techStack; track $index) {
-                <span
-                  class="px-2 py-1 text-xs rounded bg-borders/20 text-secondary font-mono hover:bg-accent/10 hover:text-accent transition-colors"
-                  >{{ tech }}</span
-                >
-              }
-            </div>
-          </div>
-
-          <div
-            class="flex items-center p-4 h-12 border-1 rounded-b-md bg-borders/5 border-borders group-hover:border-accent/50 transition-colors duration-200"
-          >
+    <!-- panes: the title sits in the top border, as in a terminal UI; the
+         current role leads at full width -->
+    <div class="grid w-full grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-8 pt-3">
+      @for (project of projects; track project.title; let first = $first) {
+        <article class="pane font-mono" [class.lg:col-span-2]="first">
+          <div class="pane-bar">
+            <h3 class="pane-title text-lg font-bold">{{ project.title }}</h3>
             @switch (project.status) {
               @case (WorkStatusEnum.CurrentRole) {
-                <span
-                  class="flex items-center gap-2 text-xs text-accent px-2 py-1"
-                >
-                  <lucide-angular
-                    [img]="briefcaseIcon"
-                    class="size-4"
-                  ></lucide-angular>
-                  <span>Current role</span>
-                </span>
-                @if (project.liveLink) {
-                  <a
-                    [href]="project.liveLink"
-                    target="_blank"
-                    rel="noopener"
-                    class="ml-auto flex items-center gap-2 text-xs text-secondary hover:text-accent transition-colors focus:outline-none rounded px-2 py-1"
-                    [attr.aria-label]="'Visit ' + project.title"
-                  >
-                    <lucide-angular
-                      [img]="liveSiteIcon"
-                      class="size-4"
-                    ></lucide-angular>
-                    <span>Visit site</span>
-                  </a>
-                }
+                <span class="text-sm text-accent">Current role</span>
               }
               @case (WorkStatusEnum.InProgress) {
-                <span
-                  class="ml-auto flex items-center gap-2 text-xs text-secondary px-2 py-1"
-                >
-                  <lucide-angular
-                    [img]="coneIcon"
-                    class="size-4"
-                  ></lucide-angular>
-                  <span>Under Development</span>
-                </span>
-              }
-              @default {
-                @if (project.liveLink) {
-                  <a
-                    [href]="project.liveLink"
-                    target="_blank"
-                    rel="noopener"
-                    class="flex items-center gap-2 text-xs text-secondary hover:text-accent transition-colors focus:outline-none rounded px-2 py-1"
-                    aria-label="View live site"
-                  >
-                    <lucide-angular
-                      [img]="liveSiteIcon"
-                      class="size-4"
-                    ></lucide-angular>
-                    <span>Live Site</span>
-                  </a>
-                }
-                @if (project.githubLink) {
-                  <a
-                    [href]="project.githubLink"
-                    target="_blank"
-                    rel="noopener"
-                    class="ml-auto flex items-center gap-2 text-xs text-secondary hover:text-accent transition-colors focus:outline-none rounded px-2 py-1"
-                    aria-label="View source code"
-                  >
-                    <lucide-angular
-                      [img]="githubIcon"
-                      class="size-4"
-                    ></lucide-angular>
-                    <span>Repo</span>
-                  </a>
-                }
+                <span class="text-sm text-secondary">Under Development</span>
               }
             }
           </div>
-        </div>
+
+          <p
+            class="text-pretty"
+            [class]="first ? 'text-base sm:text-lg max-w-[60ch]' : 'text-base'"
+          >
+            {{ project.description }}
+          </p>
+
+          <ul class="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-sm text-secondary">
+            @for (tech of project.techStack; track tech) {
+              <li class="whitespace-nowrap">{{ tech }}</li>
+            }
+          </ul>
+
+          <div class="flex gap-6 mt-auto pt-5 text-sm text-secondary">
+            @if (project.liveLink) {
+              <a
+                [href]="project.liveLink"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 hover:text-accent focus-visible:text-accent transition-colors"
+                [attr.aria-label]="'Live site: ' + project.title"
+              >
+                <lucide-angular [img]="liveSiteIcon" class="size-4"></lucide-angular>
+                Live Site
+              </a>
+            }
+            @if (project.githubLink) {
+              <a
+                [href]="project.githubLink"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-2 hover:text-accent focus-visible:text-accent transition-colors"
+                [attr.aria-label]="'Source code: ' + project.title"
+              >
+                <lucide-angular [img]="githubIcon" class="size-4"></lucide-angular>
+                Repo
+              </a>
+            }
+          </div>
+        </article>
       }
     </div>
   </section>

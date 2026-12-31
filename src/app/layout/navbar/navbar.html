@@ -8,13 +8,13 @@
       </a>
 
       <div class="flex items-center gap-4">
-        <ul class="hidden md:flex items-center gap-8 ms-2 text-lg">
+        <ul class="hidden md:flex items-center gap-4 ms-2 text-lg">
           @for (item of navItems; track item.href) {
             <li>
               <a
                 [routerLink]="item.href"
                 routerLinkActive="active"
-                class="nav-link link-chevron"
+                class="nav-link"
                 >{{ item.label }}</a
               >
             </li>
@@ -47,15 +47,16 @@
   @if (menuOpen) {
     <div class="md:hidden border-t border-borders bg-background">
       <div class="app-container py-3">
-        <!-- ps-4 leaves room for the › pointer -->
-        <ul class="flex flex-col gap-2 ps-4">
+        <!-- -ms-2 cancels the links' own padding, so the words line up with
+             the wordmark -->
+        <ul class="flex flex-col gap-4 -ms-2 py-2">
           @for (item of navItems; track item.href) {
             <li>
               <a
                 [routerLink]="item.href"
                 routerLinkActive="active"
                 (click)="closeMenu()"
-                class="nav-link link-chevron inline-block py-2"
+                class="nav-link inline-block"
                 >{{ item.label }}</a
               >
             </li>

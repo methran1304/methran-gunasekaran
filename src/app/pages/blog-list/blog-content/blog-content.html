@@ -1,5 +1,26 @@
-<!-- same content column and gutters as Projects, About and Contact -->
-<article class="w-full px-4 lg:px-0">
+<!-- same content column and gutters as Projects, About and Contact; the
+     contents list sits in the margin to its left -->
+<div class="post-layout">
+@if (contents().length > 1) {
+  <nav class="post-contents font-mono" aria-label="Contents">
+    <p class="mb-3 text-sm font-bold">Contents</p>
+    <ul class="toc text-sm">
+      @for (item of contents(); track item.id) {
+        <li>
+          <a
+            [href]="routeConstants.Blog + '/' + slug + '#' + item.id"
+            [class.active]="item.id === activeHeading()"
+            [attr.aria-current]="item.id === activeHeading() ? 'location' : null"
+            (click)="onContentsClick($event, item.id)"
+            >{{ item.text }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+}
+
+<article class="post-article w-full min-w-0 px-4 lg:px-0">
   <a
     class="inline-flex items-center gap-2 mb-8 w-fit text-secondary hover:text-accent transition-colors"
     [routerLink]="[routeConstants.Blog]"
@@ -49,6 +70,8 @@
 
   @if (isLocalRun) {
     <markdown
+      #article
+      (ready)="buildContents()"
       (click)="onMarkdownClick($event)"
       class="prose prose-theme max-w-none w-full"
       [src]="'test.md'"
@@ -56,6 +79,8 @@
     </markdown>
   } @else {
     <markdown
+      #article
+      (ready)="buildContents()"
       (click)="onMarkdownClick($event)"
       class="prose prose-theme max-w-none w-full"
       [data]="markdownContent"
@@ -77,3 +102,4 @@
   }
 }
 </article>
+</div>

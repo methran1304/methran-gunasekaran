@@ -1,0 +1,40 @@
+/* pane: a box with its title set into the top border */
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.5rem 1rem;
+  border: 1px solid var(--color-borders);
+  border-radius: 0.375rem;
+  transition: border-color 200ms ease;
+}
+
+.pane-bar {
+  position: absolute;
+  inset-inline: 1rem;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transform: translateY(-50%);
+}
+
+/* the page colour behind each label breaks the border line */
+.pane-bar > * {
+  padding-inline: 0.5rem;
+  background: var(--color-background);
+  white-space: nowrap;
+}
+
+.pane-title {
+  transition: color 200ms ease;
+}
+
+.pane:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.pane:hover .pane-title {
+  color: var(--color-accent);
+}
