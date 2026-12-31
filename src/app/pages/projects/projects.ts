@@ -3,10 +3,8 @@ import {
   LucideAngularModule,
   ExternalLink,
   Github,
-  TrafficCone,
   Star,
   GitFork,
-  BriefcaseBusiness,
 } from 'lucide-angular';
 import { Work } from '../../models/work';
 import { WorkStatus } from '../../enums/work-status-enum';
@@ -16,6 +14,7 @@ import { GitHubStatsService } from '../../services/github-stats-service';
   selector: 'app-projects',
   imports: [LucideAngularModule],
   templateUrl: './projects.html',
+  styleUrl: './projects.css',
 })
 export class ProjectsComponent implements OnInit {
   private githubStatsService = inject(GitHubStatsService);
@@ -23,10 +22,8 @@ export class ProjectsComponent implements OnInit {
   readonly WorkStatusEnum = WorkStatus;
   readonly liveSiteIcon = ExternalLink;
   readonly githubIcon = Github;
-  readonly coneIcon = TrafficCone;
   readonly starIcon = Star;
   readonly gitForkIcon = GitFork;
-  readonly briefcaseIcon = BriefcaseBusiness;
 
   projects: Work[] = [
     {
